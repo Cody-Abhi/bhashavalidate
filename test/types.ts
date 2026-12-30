@@ -1,7 +1,7 @@
 // Exercise the declarations consumed via package exports.
 import {
   builtins, createRegistry, format, fromFieldErrors, fromResult, toFieldErrors,
-  type BuiltinLocale, type Issue, type LocalePack,
+  type BuiltinLocale, type FieldErrors, type Issue, type LocalePack,
 } from "bhashavalidate";
 
 const regional = { ...builtins.en, required: "Please enter {field}." } satisfies LocalePack;
@@ -25,3 +25,12 @@ format({ field: "count", code: "required", limit: 1 });
 fromFieldErrors({ email: { code: "url" } });
 // @ts-expect-error A custom tag is absent from the default registry.
 const missing: BuiltinLocale = registry.resolve();
+
+// Missing field keys are undefined even with default indexed-access behavior.
+const sparse: FieldErrors = toFieldErrors([{ field: "name", code: "required" }]);
+// @ts-expect-error A missing field must be checked before accessing its messages.
+sparse.email.join(", ");
+const messages: string[] | undefined = sparse.email;
+if (messages) messages.join(", ");
+// @ts-expect-error Registry field maps have the same sparse contract.
+registry.toFieldErrors([]).name.join(", ");

@@ -88,8 +88,10 @@ resolve({ locale: "xx", fallback: "yy" });    // "en"
 
 Use `fromFieldErrors` for a field map with one failure or an array per key.
 Use `toFieldErrors` to group formatted text by the original key. It returns a
-null-prototype object, preserving issue order within each field. Dotted paths
-and keys such as `constructor` stay literal.
+sparse null-prototype object (the exported TypeScript `FieldErrors` type),
+preserving issue order within each field. Absent keys return `undefined`;
+check for messages or use `errors.email ?? []` before reading the array.
+Dotted paths and keys such as `constructor` stay literal.
 
 ```js
 import { fromFieldErrors, toFieldErrors } from "bhashavalidate";

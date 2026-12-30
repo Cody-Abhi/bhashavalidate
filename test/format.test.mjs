@@ -118,3 +118,12 @@ test("formatting and grouping use one validated snapshot of accessor fields", ()
   assert.deepEqual(grouped.Age, ["Age must be at least 18."]);
   assert.deepEqual([fieldReads, codeReads, limitReads], [1, 1, 1]);
 });
+
+test("field-error maps are sparse and absent keys return undefined", () => {
+  const map = toFieldErrors([{ field: "name", code: "required" }]);
+  assert.equal(map.email, undefined);
+  assert.equal(Object.hasOwn(map, "email"), false);
+  assert.deepEqual(map.name, ["name is required."]);
+  assert.equal(Object.getPrototypeOf(map), null);
+  assert.equal(createRegistry().toFieldErrors([]).name, undefined);
+});

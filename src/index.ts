@@ -19,6 +19,9 @@ export interface FormatOptions {
   readonly fallback?: string;
 }
 
+/** Sparse map of fields with messages; absent keys return undefined. */
+export type FieldErrors = Partial<Record<string, string[]>>;
+
 export interface Registry<Tag extends string> {
   readonly locales: readonly Tag[];
   readonly resolve: (options?: FormatOptions) => Tag;
@@ -26,7 +29,7 @@ export interface Registry<Tag extends string> {
   readonly toFieldErrors: (
     issues: readonly Issue[],
     options?: FormatOptions,
-  ) => Record<string, string[]>;
+  ) => FieldErrors;
 }
 
 function nonempty(value: unknown, name: string): asserts value is string {
@@ -156,7 +159,7 @@ export function createRegistry<const Packs extends Record<string, LocalePack> = 
 
   function toFieldErrors(issues: readonly Issue[], options?: FormatOptions) {
     const { pack } = select(options);
-    const result: Record<string, string[]> = Object.create(null);
+    const result: FieldErrors = Object.create(null);
     for (const issue of issues) {
       const snapshot = snapshotIssue(issue);
       const message = render(pack, snapshot);
