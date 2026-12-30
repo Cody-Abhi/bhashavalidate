@@ -65,3 +65,24 @@ test("result adapter skips success and maps foreign errors in order", () => {
     { field: "price", code: "min", limit: 1 }, { field: "quantity", code: "min", limit: 0 },
   ]);
 });
+
+test("result adapter projects only public issue fields instead of retaining raw input", () => {
+  const first = Object.freeze({ field: "email", code: "required", value: "SYNTHETIC_PRIVATE_INPUT", metadata: { private: true } });
+  const second = Object.freeze({ field: "age", code: "min", limit: 0, label: "उम्र", originalInput: 30 });
+  const issues = fromResult({ ok: false, errors: [first, second] }, error => error);
+  assert.deepEqual(issues, [{ field: "email", code: "required" }, { field: "age", code: "min", limit: 0, label: "उम्र" }]);
+  assert.notEqual(issues[0], first);
+  assert.notEqual(issues[1], second);
+});
+
+test("result adapter rejects invalid mapped issue fields or limits", () => {
+  const invalid = [
+    { field: "", code: "required" },
+    { field: "x", label: " ", code: "required" },
+    { field: "x", code: "max", limit: Infinity },
+    { field: "x", code: "min" },
+    { field: "x", code: "not-a-rule" },
+    { field: "x", code: "email", limit: 2 },
+  ];
+  for (const issue of invalid) assert.throws(() => fromResult({ ok: false, errors: [issue] }, e => e), TypeError);
+});

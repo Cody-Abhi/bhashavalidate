@@ -96,7 +96,11 @@ console.log(errors["contact.email"]?.[0]);
 ```
 
 For a validator with its own error records, pass a mapping function to
-`fromResult`. A successful `{ ok: true }` becomes an empty list.
+`fromResult`. A successful `{ ok: true }` becomes an empty list. For failures,
+the adapter validates the mapped issue and creates a new object containing only
+its public `field`, `label` (when supplied), `code` and applicable `limit`; extra
+properties such as submitted values are not copied. Provide only safe display
+labels and field keys, rather than raw user input.
 
 ```js
 import { fromResult, toFieldErrors } from "bhashavalidate";

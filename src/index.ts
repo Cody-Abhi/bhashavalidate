@@ -160,5 +160,18 @@ export function fromResult<T>(
   result: { readonly ok: true } | { readonly ok: false; readonly errors: readonly T[] },
   mapIssue: (error: T) => Issue,
 ): Issue[] {
-  return result.ok ? [] : result.errors.map((error) => mapIssue(error));
+  if (result.ok) return [];
+  return result.errors.map((error) => {
+    // Structural typing permits extra properties on values returned by a mapper.
+    // Project onto the public shape so submitted values or metadata cannot leak.
+    const mapped = mapIssue(error);
+    const { field, label } = mapped;
+    nonempty(field, "field");
+    if (label !== undefined) nonempty(label, "label");
+    checkFailure(mapped);
+    const identity = label === undefined ? { field } : { field, label };
+    return mapped.code === "min" || mapped.code === "max"
+      ? { ...identity, code: mapped.code, limit: mapped.limit }
+      : { ...identity, code: mapped.code };
+  });
 }
