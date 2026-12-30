@@ -68,11 +68,16 @@ function render(pack: LocalePack, issue: Issue): string {
   );
 }
 
-function normalize(tag: string): string {
-  return tag.trim().replaceAll("_", "-").toLowerCase();
+function parseLocale(tag: unknown): Intl.Locale | undefined {
+  if (typeof tag !== "string") return undefined;
+  const normalized = tag.trim().replaceAll("_", "-");
+  if (!normalized || normalized.length > 255) return undefined;
+  try {
+    return new Intl.Locale(normalized);
+  } catch {
+    return undefined;
+  }
 }
-
-const tagSyntax = /^[a-z]{2,8}(?:-[a-z0-9]{1,8})*$/;
 
 /** Creates a private snapshot. Register a regional tag to specialize a built-in. */
 export function createRegistry<const Packs extends Record<string, LocalePack> = {}>(
@@ -82,8 +87,9 @@ export function createRegistry<const Packs extends Record<string, LocalePack> = 
   const entries = new Map<string, { tag: Tag; pack: LocalePack }>();
 
   function add(tag: Tag, pack: LocalePack) {
-    const key = normalize(tag);
-    if (key.length > 255 || !tagSyntax.test(key) || tag.trim() !== tag || key === "hinglish" || entries.has(key)) {
+    const parsed = parseLocale(tag);
+    const key = parsed?.toString().toLowerCase() ?? "";
+    if (!parsed || parsed.toString() !== tag || key === "hinglish" || entries.has(key)) {
       throw new TypeError("Invalid or duplicate locale: " + tag);
     }
     const snapshot = Object.freeze({ ...pack });
@@ -96,18 +102,37 @@ export function createRegistry<const Packs extends Record<string, LocalePack> = 
     for (const tag of Object.keys(extra) as (keyof Packs & string)[]) add(tag, extra[tag]!);
   }
 
-  function lookup(tag: string) {
-    let key = normalize(tag);
-    if (key.length > 255 || !tagSyntax.test(key)) return undefined;
-    while (key) {
-      const entry = entries.get(key === "hinglish" ? "hi-latn" : key);
+  function lookup(tag: unknown) {
+    if (typeof tag === "string" && tag.trim().toLowerCase() === "hinglish") {
+      return entries.get("hi-latn");
+    }
+    const parsed = parseLocale(tag);
+    if (!parsed) return undefined;
+    const canonical = parsed.toString().toLowerCase();
+    const exact = entries.get(canonical);
+    if (exact) return exact;
+
+    // Locale.baseName excludes complete extension sequences and private use.
+    // Preserve an explicitly requested writing system during tag reduction.
+    const language = parsed.language.toLowerCase();
+    const script = parsed.script?.toLowerCase();
+    const stem = script ? language + "-" + script : language;
+    let key = parsed.baseName.toLowerCase();
+    while (key.length >= stem.length) {
+      const entry = entries.get(key);
       if (entry) return entry;
+      if (key === stem) break;
       key = key.substring(0, key.lastIndexOf("-"));
+    }
+    if (script && new Intl.Locale(parsed.language).maximize().script?.toLowerCase() === script) {
+      const regional = parsed.region ? entries.get(language + "-" + parsed.region.toLowerCase()) : undefined;
+      return regional ?? entries.get(language);
     }
     return undefined;
   }
 
-  function select({ locale = "", fallback = "en" }: FormatOptions = {}) {
+  function select(options: FormatOptions = {}) {
+    const { locale = "", fallback = "en" } = options ?? {};
     return lookup(locale) ?? lookup(fallback) ?? entries.get("en")!;
   }
 

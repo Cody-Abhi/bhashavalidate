@@ -94,3 +94,32 @@ test("reject collisions, malformed tags, missing rules and unsafe placeholder sy
     assert.throws(() => createRegistry({ xx: { ...builtins.en, ...patch } }), TypeError);
   }
 });
+
+test("explicit scripts do not silently fall back to a different writing system", () => {
+  assert.equal(resolve({ locale: "hi-Cyrl-IN", fallback: "hi-Latn" }), "hi-Latn");
+  assert.equal(resolve({ locale: "hi-Arab-IN" }), "en");
+  assert.equal(resolve({ locale: "hi-Deva-IN" }), "hi");
+  assert.equal(resolve({ locale: "hi-Latn-IN" }), "hi-Latn");
+  assert.equal(resolve({ locale: "hi-IN-u-nu-latn" }), "hi");
+  assert.equal(resolve({ locale: "en-Cyrl" }), "en"); // ultimate fallback is still English
+  const registry = createRegistry({ "hi-Cyrl": builtins.en });
+  assert.equal(registry.resolve({ locale: "hi-Cyrl-IN" }), "hi-Cyrl");
+});
+
+test("malformed lookup tags and non-string input use the documented fallback", () => {
+  for (const locale of ["hi-x", "hi-IN-u", null, 23, {}]) {
+    assert.equal(resolve({ locale }), "en");
+    assert.equal(resolve({ locale, fallback: "hi-Latn" }), "hi-Latn");
+  }
+  assert.equal(resolve(null), "en");
+  assert.equal(resolve({ fallback: null }), "en");
+});
+
+test("custom registrations must use canonical locale tags", () => {
+  for (const tag of ["en_US", "EN-gb", "hi-x", "iw-IL"]) {
+    assert.throws(() => createRegistry({ [tag]: builtins.en }), TypeError);
+  }
+  const registry = createRegistry({ "en-US": builtins.en, "hi-Deva-IN": builtins.hi });
+  assert.equal(registry.resolve({ locale: "EN_us" }), "en-US");
+  assert.equal(registry.resolve({ locale: "hi-Deva-IN-u-nu-latn" }), "hi-Deva-IN");
+});
