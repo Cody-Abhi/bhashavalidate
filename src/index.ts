@@ -133,10 +133,19 @@ export function createRegistry<const Packs extends Record<string, LocalePack> = 
       if (key === stem) break;
       key = key.substring(0, key.lastIndexOf("-"));
     }
-    if (script && new Intl.Locale(parsed.language).maximize().script?.toLowerCase() === script) {
+    if (script) {
+      // Region can change the likely script (e.g. Punjabi in Pakistan).
+      // Check each registered candidate independently, most specific first.
       const regional = parsed.region ? entries.get(language + "-" + parsed.region.toLowerCase()) : undefined;
-      return regional ?? entries.get(language);
+      for (const candidate of [regional, entries.get(language)]) {
+        if (candidate && new Intl.Locale(candidate.tag).maximize().script?.toLowerCase() === script) {
+          return candidate;
+        }
+      }
     }
+    // Preserve valid suffixed aliases without overriding any exact pack or
+    // silently falling back to the Roman pack for a different explicit script.
+    if (language === "hinglish" && (!script || script === "latn")) return entries.get("hi-latn");
     return undefined;
   }
 

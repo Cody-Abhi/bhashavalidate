@@ -123,3 +123,21 @@ test("custom registrations must use canonical locale tags", () => {
   assert.equal(registry.resolve({ locale: "EN_us" }), "en-US");
   assert.equal(registry.resolve({ locale: "hi-Deva-IN-u-nu-latn" }), "hi-Deva-IN");
 });
+
+test("regional and generic fallback candidates must each match the requested script", () => {
+  const registry = createRegistry({ pa: builtins.en, "pa-PK": builtins.en });
+  assert.equal(registry.resolve({ locale: "pa-Arab-PK" }), "pa-PK");
+  assert.equal(registry.resolve({ locale: "pa-Guru-PK" }), "pa");
+  assert.equal(registry.resolve({ locale: "pa-Arab-IN" }), "en");
+  assert.equal(registry.resolve({ locale: "pa-Guru-IN" }), "pa");
+  assert.equal(registry.resolve({ locale: "pa-PK" }), "pa-PK");
+});
+
+test("valid suffixes of the Hinglish alias preserve compatibility without crossing scripts", () => {
+  assert.equal(resolve({ locale: "HINGLISH-IN" }), "hi-Latn");
+  assert.equal(resolve({ locale: "hinglish-x-demo" }), "hi-Latn");
+  assert.equal(resolve({ locale: "hinglish-Cyrl" }), "en");
+  assert.equal(resolve({ locale: "hinglish-x" }), "en");
+  const registry = createRegistry({ "hinglish-IN": builtins.en });
+  assert.equal(registry.resolve({ locale: "hinglish-IN" }), "hinglish-IN");
+});

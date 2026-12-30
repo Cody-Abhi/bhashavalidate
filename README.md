@@ -63,14 +63,18 @@ Unknown codes, missing or non-finite limits and inappropriate limits throw
 
 `resolve({ locale, fallback })` returns the selected registry tag. Matching
 ignores case and surrounding spaces, accepts underscores as hyphens and treats
-`hinglish` as an alias for `hi-Latn`. It tries the canonical requested tag,
-then its base tag without extensions, then less-specific variants and region.
-An explicitly requested script is retained: a bare-language pack is used only
-when the requested script matches that language's default according to
-`Intl.Locale`. Otherwise it tries the configured fallback and ultimately English.
-Missing, malformed or non-string tags skip to the next choice. Custom registered
-tags must be canonical (e.g. `en-IN`, not `en_IN`). This is tag lookup, with no
-browser language detection or automatic label translation.
+`hinglish` as an alias for `hi-Latn` (valid suffixes also work unless they
+request a different script; exact registered packs take priority). It tries
+the canonical requested tag, its base tag without extensions, then less-specific
+variants and region. An explicitly requested script is retained: a registered
+regional or bare-language pack qualifies only if its own likely script matches
+the requested script. The regional candidate is checked first, then the language.
+Matching uses the runtime's `Intl.Locale` Unicode locale identifiers and ICU/CLDR
+likely-script data; not every legacy BCP 47 tag is accepted. Otherwise it tries
+the configured fallback and ultimately English. Missing, malformed, unsupported
+or non-string tags skip to the next choice. Custom registered tags must be
+canonical (e.g. `en-IN`, not `en_IN`). This is tag lookup, with no browser
+language detection or automatic label translation.
 
 ```js
 import { resolve } from "bhashavalidate";
