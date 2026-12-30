@@ -86,3 +86,35 @@ test("result adapter rejects invalid mapped issue fields or limits", () => {
   ];
   for (const issue of invalid) assert.throws(() => fromResult({ ok: false, errors: [issue] }, e => e), TypeError);
 });
+
+test("adapters validate and return the same single-read failure fields", () => {
+  let reads = 0;
+  const failure = () => ({
+    code: "min",
+    get limit() { return ++reads === 1 ? 18 : Infinity; },
+  });
+  assert.deepEqual(fromFieldErrors({ age: failure() }), [{ field: "age", label: "age", code: "min", limit: 18 }]);
+  assert.equal(reads, 1);
+  reads = 0;
+  const issue = { field: "age", code: "min", get limit() { return ++reads === 1 ? 18 : Infinity; } };
+  assert.deepEqual(fromResult({ ok: false, errors: [issue] }, e => e), [{ field: "age", code: "min", limit: 18 }]);
+  assert.equal(reads, 1);
+});
+
+test("formatting and grouping use one validated snapshot of accessor fields", () => {
+  let codeReads = 0;
+  let limitReads = 0;
+  let fieldReads = 0;
+  const issue = () => ({
+    get field() { return ++fieldReads === 1 ? "Age" : "unexpected"; },
+    get code() { return ++codeReads === 1 ? "min" : "required"; },
+    get limit() { return ++limitReads === 1 ? 18 : undefined; },
+  });
+  assert.equal(format(issue()), "Age must be at least 18.");
+  assert.deepEqual([fieldReads, codeReads, limitReads], [1, 1, 1]);
+  [fieldReads, codeReads, limitReads] = [0, 0, 0];
+  const grouped = toFieldErrors([issue()]);
+  assert.deepEqual(Object.keys(grouped), ["Age"]);
+  assert.deepEqual(grouped.Age, ["Age must be at least 18."]);
+  assert.deepEqual([fieldReads, codeReads, limitReads], [1, 1, 1]);
+});

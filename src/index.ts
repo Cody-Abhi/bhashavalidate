@@ -48,20 +48,29 @@ function checkPack(pack: LocalePack): void {
   }
 }
 
-function checkFailure({ code, limit }: Failure): void {
+function snapshotFailure({ code, limit }: Failure): Failure {
+  // Read each allowed property once. JavaScript getters may return different
+  // values on successive accesses; validate the exact data we will use.
   if (!rules.includes(code)) throw new TypeError("Unknown validation rule");
   if (code === "min" || code === "max") {
     if (!Number.isFinite(limit)) throw new TypeError("Expected a finite numeric limit");
-  } else if (limit !== undefined) {
-    throw new TypeError("Unexpected limit for " + code);
+    return { code, limit };
   }
+  if (limit !== undefined) throw new TypeError("Unexpected limit for " + code);
+  return { code };
+}
+
+function snapshotIssue(issue: Issue): Issue {
+  const { field, label } = issue;
+  nonempty(field, "field");
+  if (label !== undefined) nonempty(label, "label");
+  const failure = snapshotFailure(issue);
+  return label === undefined ? { field, ...failure } : { field, label, ...failure };
 }
 
 function render(pack: LocalePack, issue: Issue): string {
+  // Only private, validated snapshots reach this function.
   const { field, label = field, code, limit } = issue;
-  nonempty(field, "field");
-  nonempty(label, "label");
-  checkFailure(issue);
   // One pass. Neither replacement patterns like $& nor braces in a label are syntax.
   return pack[code].replace(/\{(field|limit)\}/g, (_, key: string) =>
     key === "field" ? label : String(limit),
@@ -140,8 +149,9 @@ export function createRegistry<const Packs extends Record<string, LocalePack> = 
     const { pack } = select(options);
     const result: Record<string, string[]> = Object.create(null);
     for (const issue of issues) {
-      const message = render(pack, issue);
-      (result[issue.field] ??= []).push(message);
+      const snapshot = snapshotIssue(issue);
+      const message = render(pack, snapshot);
+      (result[snapshot.field] ??= []).push(message);
     }
     return result;
   }
@@ -149,7 +159,7 @@ export function createRegistry<const Packs extends Record<string, LocalePack> = 
   return Object.freeze({
     locales: Object.freeze(Array.from(entries.values(), ({ tag }) => tag)),
     resolve: (options?: FormatOptions) => select(options).tag,
-    format: (issue: Issue, options?: FormatOptions) => render(select(options).pack, issue),
+    format: (issue: Issue, options?: FormatOptions) => render(select(options).pack, snapshotIssue(issue)),
     toFieldErrors,
   });
 }
@@ -168,13 +178,7 @@ export function fromFieldErrors(
     nonempty(label, "label");
     const failures: readonly Failure[] = "code" in value ? [value] : value;
     for (const failure of failures) {
-      checkFailure(failure);
-      const { code, limit } = failure;
-      if (code === "min" || code === "max") {
-        issues.push({ field, label, code, limit });
-      } else {
-        issues.push({ field, label, code });
-      }
+      issues.push({ field, label, ...snapshotFailure(failure) });
     }
   }
   return issues;
@@ -189,14 +193,6 @@ export function fromResult<T>(
   return result.errors.map((error) => {
     // Structural typing permits extra properties on values returned by a mapper.
     // Project onto the public shape so submitted values or metadata cannot leak.
-    const mapped = mapIssue(error);
-    const { field, label } = mapped;
-    nonempty(field, "field");
-    if (label !== undefined) nonempty(label, "label");
-    checkFailure(mapped);
-    const identity = label === undefined ? { field } : { field, label };
-    return mapped.code === "min" || mapped.code === "max"
-      ? { ...identity, code: mapped.code, limit: mapped.limit }
-      : { ...identity, code: mapped.code };
+    return snapshotIssue(mapIssue(error));
   });
 }
