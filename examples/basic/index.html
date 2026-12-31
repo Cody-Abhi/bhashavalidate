@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'">
+  <title>BhashaValidate form demo</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">BhashaValidate · demo</p>
+      <h1 id="title">Campus workshop demo</h1>
+      <p id="intro">Try fictional details only. Nothing is sent or saved.</p>
+    </header>
+    <label for="locale" id="locale-label">Language</label>
+    <select id="locale">
+      <option value="en" lang="en">English</option>
+      <option value="hi" lang="hi">हिन्दी</option>
+      <option value="hi-Latn" lang="hi-Latn">Hinglish</option>
+    </select>
+    <form id="demo-form" novalidate>
+      <section id="summary" tabindex="-1" aria-labelledby="summary-heading" hidden>
+        <h2 id="summary-heading">Please check these fields</h2>
+        <ul id="summary-list"></ul>
+      </section>
+      <div class="field">
+        <label for="displayName" id="displayName-label">Demo name</label>
+        <input id="displayName" type="text" required autocomplete="off" aria-describedby="displayName-error" aria-invalid="false">
+        <p class="error" id="displayName-error" hidden></p>
+      </div>
+      <div class="field">
+        <label for="email" id="email-label">Demo email</label>
+        <p class="hint" id="email-hint">Example: student@example.invalid</p>
+        <input id="email" type="email" required autocomplete="off" aria-describedby="email-hint email-error" aria-invalid="false">
+        <p class="error" id="email-error" hidden></p>
+      </div>
+      <div class="field">
+        <label for="seats" id="seats-label">Seats</label>
+        <p class="hint" id="seats-hint">Enter a whole number from 1 to 5.</p>
+        <input id="seats" type="text" inputmode="numeric" required autocomplete="off" aria-describedby="seats-hint seats-error" aria-invalid="false">
+        <p class="error" id="seats-error" hidden></p>
+      </div>
+      <button type="submit" id="submit" disabled>Check demo form</button>
+      <p id="status" role="status"></p>
+    </form>
+    <noscript>Enable JavaScript to use the local-only demo.</noscript>
+  </main>
+</body>
+</html>

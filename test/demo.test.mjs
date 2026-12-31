@@ -1,0 +1,41 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { resolve, fromFieldErrors, toFieldErrors } from "../src/index.ts";
+import { fieldKeys, validateDemo, localizedDemo } from "../examples/basic/demo-core.mjs";
+
+const api = { resolve, fromFieldErrors, toFieldErrors };
+const empty = { displayName: "", email: "", seats: "" };
+const valid = { displayName: "Demo Student", email: "student@example.invalid", seats: "2" };
+
+test("empty demo fields return stable required keys without values", () => {
+  assert.deepEqual(validateDemo(empty), Object.fromEntries(fieldKeys.map(key => [key, { code: "required" }])));
+  assert.deepEqual(validateDemo(valid), {});
+});
+
+test("demo checks email format and numeric bounds without leaking raw values", () => {
+  const input = { ...valid, email: "malformed-secret", seats: "9" };
+  assert.deepEqual(validateDemo(input), { email: { code: "email" }, seats: { code: "max", limit: 5 } });
+  assert.deepEqual(validateDemo({ ...valid, seats: "0" }), { seats: { code: "min", limit: 1 } });
+  for (const seats of ["1.5", "1e2", "Infinity", "999999999999999999999"]) {
+    assert.deepEqual(validateDemo({ ...valid, seats }), { seats: { code: "pattern" } });
+  }
+  assert.deepEqual(validateDemo({ ...valid, seats: "1" }), {});
+  assert.deepEqual(validateDemo({ ...valid, seats: "5" }), {});
+  assert.equal(JSON.stringify(localizedDemo(input, "en", api)).includes("malformed-secret"), false);
+});
+
+test("switching locales reformats actual package messages and preserves values and stable keys", () => {
+  const input = { ...valid, displayName: "  ", email: "bad", seats: "9" };
+  const before = { ...input };
+  const en = localizedDemo(input, "en", api);
+  const hi = localizedDemo(input, "hi", api);
+  const roman = localizedDemo(input, "hi-Latn", api);
+  for (const result of [en, hi, roman]) assert.deepEqual(Object.keys(result.errors), fieldKeys);
+  assert.equal(en.errors.displayName[0], "Demo name is required.");
+  assert.equal(hi.errors.displayName[0], "डेमो नाम भरना ज़रूरी है।");
+  assert.equal(roman.errors.displayName[0], "Demo naam bharna zaroori hai.");
+  assert.equal(hi.lang, "hi");
+  assert.equal(localizedDemo(input, "hinglish", api).lang, "hi-Latn");
+  assert.deepEqual(input, before);
+  assert.deepEqual(Object.keys(localizedDemo(valid, "hi", api).errors), []);
+});

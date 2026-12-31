@@ -15,7 +15,7 @@
     }
   },
   "types": "./dist/index.d.ts",
-  "files": ["dist", "README.md", "LICENSE", "ROADMAP.md", "CONTRIBUTING.md", "CODE_OF_CONDUCT.md"],
+  "files": ["dist", "README.md", "LICENSE", "ROADMAP.md", "CONTRIBUTING.md", "CODE_OF_CONDUCT.md", "examples/basic"],
   "scripts": {
     "test": "node --test test/*.test.mjs",
     "build": "node -e \"require('node:fs').rmSync('dist', {recursive:true, force:true})\" && tsc -p tsconfig.json",

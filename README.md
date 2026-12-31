@@ -173,8 +173,10 @@ its language and clear old errors when the input becomes valid.
 ```
 
 The snippet assumes an HTML page served from the built repository root.
-A full accessible form, additional language packs and dedicated Zod and React
-Hook Form adapters are [planned work](ROADMAP.md). Language feedback and
+Try the [local multilingual form demo](examples/basic/README.md) for a complete
+example with linked error summary, focus handling and in-place language switching.
+Additional language packs and dedicated Zod and React Hook Form adapters are
+[planned work](ROADMAP.md). Language feedback and
 reproducible examples are welcome. See [Contributing](CONTRIBUTING.md) and
 the [Code of Conduct](CODE_OF_CONDUCT.md).
 

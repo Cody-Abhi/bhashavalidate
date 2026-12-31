@@ -7,7 +7,7 @@ adapters. These next steps are proposals. They have no promised dates.
 | --- | --- | --- |
 | Language review | Review Hindi and Roman Hinglish for clarity on short mobile forms. | Concrete alternative sentences, feedback from fluent speakers and regression tests. |
 | More languages | Start with one volunteer-led pack. Marathi, Bengali and Tamil are candidates. | Confirm the script and audience, review all five sentences, test fallback and document the tag. |
-| Accessible frontend examples | Turn the README field example into a small form with an error summary, focus links and a language switch. | Document keyboard and screen reader checks, repeated submissions, corrections and changes of language. |
+| Accessible frontend examples | Review the [implemented local form demo](examples/basic/README.md) with assistive technology and fluent speakers. | Document keyboard and screen reader checks, repeated submissions, corrections and changes of language. |
 | Zod | Design an optional adapter for a documented version and map structured issues to field paths. | Fixtures for nested arrays, unknown rules and distinctions between string length and numeric bounds. Keep Zod out of the core. |
 | React Hook Form | Prototype a separate adapter for nested fields and multiple criteria. | Test missing constraint metadata, repeated errors and form-level errors against documented versions. Keep React out of the core. |
 
