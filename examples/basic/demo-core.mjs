@@ -41,7 +41,11 @@ export const copy = Object.freeze({
 // The email test is deliberately a simple example, not RFC-level validation.
 export function validateDemo(values) {
   const errors = {};
-  if (!values.displayName.trim()) errors.displayName = { code: "required" };
+  // Require content beyond whitespace, control, and default-ignorable code points.
+  // Do not strip joiners or other characters from a real entered name.
+  if (!/[^\p{White_Space}\p{Default_Ignorable_Code_Point}\p{Cc}]/u.test(values.displayName)) {
+    errors.displayName = { code: "required" };
+  }
   const email = values.email.trim();
   if (!email) errors.email = { code: "required" };
   else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(email)) errors.email = { code: "email" };

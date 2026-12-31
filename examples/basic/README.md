@@ -19,6 +19,9 @@ only, e.g. "Demo Student", student@example.invalid, and two seats. No values
 are transmitted, stored or included in formatter issues. Seat counts accept ASCII and Devanagari decimal digits (including mixed digits),
 normalizing a validation copy without changing visible input. Other numeral
 scripts and grouping/decimal punctuation are not supported by this example.
+Names made entirely of whitespace, control, or default-ignorable Unicode code points
+are treated as empty. Names containing meaningful characters (including Indic
+joiners) are not rewritten. This is a required-field check, not identity verification.
 The email check is deliberately simple and must not be treated as production email validation.
 
 ## Automated and manual checks

@@ -53,3 +53,16 @@ test("demo accepts Devanagari whole numbers without rewriting entered text", () 
     assert.equal(input.seats, "२");
   }
 });
+
+test("demo rejects whitespace and invisible-only names but preserves meaningful joiners", () => {
+  for (const displayName of ["\u200b", " \u200c\u200d ", "\u2060\ufeff", "\u00ad\u034f", "\u0000\t"]) {
+    assert.deepEqual(validateDemo({ ...valid, displayName }), { displayName: { code: "required" } });
+  }
+  for (const displayName of ["क्\u200dषितिज", "रवि", "A\u200bB", "Zoë", "  Demo Student  "]) {
+    const input = { ...valid, displayName };
+    for (const locale of ["en", "hi", "hi-Latn"]) {
+      assert.deepEqual(Object.keys(localizedDemo(input, locale, api).errors), []);
+      assert.equal(input.displayName, displayName);
+    }
+  }
+});
