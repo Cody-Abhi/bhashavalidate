@@ -16,8 +16,10 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Open http://127.0.0.1:8000/examples/basic/ in your browser. Use fictional data
 only, e.g. "Demo Student", student@example.invalid, and two seats. No values
-are transmitted, stored or included in formatter issues. The email check is
-deliberately simple and must not be treated as production email validation.
+are transmitted, stored or included in formatter issues. Seat counts accept ASCII and Devanagari decimal digits (including mixed digits),
+normalizing a validation copy without changing visible input. Other numeral
+scripts and grouping/decimal punctuation are not supported by this example.
+The email check is deliberately simple and must not be treated as production email validation.
 
 ## Automated and manual checks
 
@@ -39,7 +41,9 @@ keyboard and assistive-technology testing.
   labels, instructions, error text and page language update. Focus stays on
   selector; field keys remain stable.
 - Correct email and seats: old error indicators and summary clear. Enter a
-  noninteger value or zero to exercise pattern/minimum errors.
+  noninteger value or zero to exercise pattern/minimum errors. Try २ and ५
+  (valid), ६ (maximum), ० (minimum), then change language and verify the
+  visible Devanagari input remains unchanged.
 - Submit valid fictional data: local-only success message; edits clear it.
 - Keyboard navigation, focus visibility, mobile zoom and screen reader
   announcements should be checked in your target browser/assistive technology.

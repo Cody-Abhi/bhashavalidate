@@ -37,7 +37,15 @@ function run() {
     check(doc.documentElement.lang==='hi' && by('email-error').textContent.includes('ईमेल') && doc.activeElement===locale && by('displayName').value===hostile,'Hindi switch preserves values, focus and changes lang');
     language('hi-Latn');
     check(doc.documentElement.lang==='hi-Latn' && by('email-error').textContent.includes('valid email'), 'Hinglish switch reformats messages');
+    input('seats','६');
+    check(by('seats-error').textContent.includes('5'), 'Devanagari above maximum produces max message');
+    input('seats','०');
+    check(by('seats-error').textContent.includes('1'), 'Devanagari zero produces min message');
+    input('seats','२');
+    check(by('seats-error').hidden, 'Devanagari valid amount clears seats error');
     language('en');
+    check(by('seats').value==='२', 'locale change preserves entered Devanagari value');
+    input('seats','6');
     check(doc.documentElement.lang==='en' && by('seats-error').textContent.includes('most 5'), 'English switch retains correct bound');
     input('seats','1.5');
     check(by('seats-error').textContent.includes('format'), 'noninteger rejected');

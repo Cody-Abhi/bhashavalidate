@@ -39,3 +39,17 @@ test("switching locales reformats actual package messages and preserves values a
   assert.deepEqual(input, before);
   assert.deepEqual(Object.keys(localizedDemo(valid, "hi", api).errors), []);
 });
+
+test("demo accepts Devanagari whole numbers without rewriting entered text", () => {
+  for (const seats of ["१", "२", "५", " २ "]) assert.deepEqual(validateDemo({ ...valid, seats }), {});
+  for (const seats of ["०", "-१"]) assert.deepEqual(validateDemo({ ...valid, seats }), { seats: { code: "min", limit: 1 } });
+  for (const seats of ["६", "१२", "1२"]) assert.deepEqual(validateDemo({ ...valid, seats }), { seats: { code: "max", limit: 5 } });
+  for (const seats of ["२.५", "१,२", "२e1", "二", "٢", "९९९९९९९९९९९९९९९९९९९"]) {
+    assert.deepEqual(validateDemo({ ...valid, seats }), { seats: { code: "pattern" } });
+  }
+  const input = { ...valid, seats: "२" };
+  for (const locale of ["en","hi","hi-Latn"]) {
+    assert.deepEqual(Object.keys(localizedDemo(input,locale,api).errors), []);
+    assert.equal(input.seats, "२");
+  }
+});
