@@ -46,6 +46,32 @@ test("field maps retain order, labels and duplicate issues without copying raw i
   assert.deepEqual(Object.keys(messages), ["pin", "age"]);
 });
 
+test("field-map adapter skips cleared undefined entries without losing sibling failures", () => {
+  const errors = Object.freeze(Object.fromEntries([
+    ["cleared", undefined],
+    ["email", { code: "email", originalInput: "synthetic@example.invalid" }],
+    ["seats", undefined],
+    ["name", [{ code: "required" }, { code: "pattern" }]],
+    ["__proto__", undefined],
+  ]));
+  const labels = { email: "Email", name: "Name", get cleared() { throw new Error("Unused label accessed"); } };
+  const issues = fromFieldErrors(errors, labels);
+  assert.deepEqual(issues, [
+    { field: "email", label: "Email", code: "email" },
+    { field: "name", label: "Name", code: "required" },
+    { field: "name", label: "Name", code: "pattern" },
+  ]);
+  assert.deepEqual(fromFieldErrors({}), []);
+  assert.deepEqual(fromFieldErrors({ email: undefined, seats: undefined }), []);
+  assert.deepEqual(Object.keys(toFieldErrors(issues)), ["email", "name"]);
+});
+
+test("field-map adapter clears only undefined and still rejects malformed failures", () => {
+  for (const invalid of [null, false, 0, "", {}, { code: "unknown" }, [undefined], [null]]) {
+    assert.throws(() => fromFieldErrors({ email: { code: "email" }, seats: invalid }), TypeError);
+  }
+});
+
 test("unusual keys remain literal and never traverse prototypes", () => {
   const keys = ["__proto__", "constructor", "toString", "address.pin", "rows[0]"];
   const issues = fromFieldErrors(Object.fromEntries(keys.map(key => [key, { code: "required" }])));

@@ -178,13 +178,15 @@ export function createRegistry<const Packs extends Record<string, LocalePack> = 
 
 export const { locales, resolve, format, toFieldErrors } = createRegistry();
 
-/** Flatten own field keys, preserving every failure and ignoring unrelated properties. */
+/** Flatten own field keys, skipping cleared (undefined) entries and preserving every failure. */
 export function fromFieldErrors(
-  errors: Readonly<Record<string, Failure | readonly Failure[]>>,
+  errors: Readonly<Record<string, Failure | readonly Failure[] | undefined>>,
   labels: Readonly<Record<string, string>> = {},
 ): Issue[] {
   const issues: Issue[] = [];
   for (const [field, value] of Object.entries(errors)) {
+    // Form libraries can retain keys after clearing their errors.
+    if (value === undefined) continue;
     const label = Object.hasOwn(labels, field) ? labels[field]! : field;
     nonempty(field, "field");
     nonempty(label, "label");

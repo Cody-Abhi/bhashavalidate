@@ -87,6 +87,9 @@ resolve({ locale: "xx", fallback: "yy" });    // "en"
 ## Connect an existing validator
 
 Use `fromFieldErrors` for a field map with one failure or an array per key.
+Keys with `undefined` represent cleared fields and are skipped (like absent keys),
+without reading their labels. This includes typed sparse maps; `null` and malformed
+failures remain invalid. An all-cleared map returns an empty issue list.
 Use `toFieldErrors` to group formatted text by the original key. It returns a
 sparse null-prototype object (the exported TypeScript `FieldErrors` type),
 preserving issue order within each field. Absent keys return `undefined`;
@@ -97,7 +100,7 @@ Dotted paths and keys such as `constructor` stay literal.
 import { fromFieldErrors, toFieldErrors } from "bhashavalidate";
 
 const issues = fromFieldErrors(
-  { "contact.email": { code: "email" }, age: [{ code: "min", limit: 18 }] },
+  { "contact.email": { code: "email" }, age: [{ code: "min", limit: 18 }], name: undefined },
   { "contact.email": "संपर्क", age: "उम्र" },
 );
 const errors = toFieldErrors(issues, { locale: "hi-IN" });

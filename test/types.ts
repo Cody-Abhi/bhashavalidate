@@ -1,13 +1,20 @@
 // Exercise the declarations consumed via package exports.
 import {
   builtins, createRegistry, format, fromFieldErrors, fromResult, toFieldErrors,
-  type BuiltinLocale, type FieldErrors, type Issue, type LocalePack,
+  type BuiltinLocale, type Failure, type FieldErrors, type Issue, type LocalePack,
 } from "bhashavalidate";
 
 const regional = { ...builtins.en, required: "Please enter {field}." } satisfies LocalePack;
 const registry = createRegistry({ "en-IN": regional });
 const tag: BuiltinLocale | "en-IN" = registry.resolve({ locale: "en-IN" });
 const issues: Issue[] = fromFieldErrors({ pin: [{ code: "pattern" }] } as const);
+const clearedFields: Partial<Record<string, Failure | readonly Failure[]>> = {
+  email: { code: "email" }, seats: undefined,
+};
+const sparseIssues: Issue[] = fromFieldErrors(clearedFields);
+fromFieldErrors({ email: undefined, name: [{ code: "required" }] } as const);
+// @ts-expect-error Only undefined denotes a cleared entry; null is not a Failure.
+fromFieldErrors({ email: null });
 const output: string = registry.format({ field: "age", code: "min", limit: 18 }, { locale: tag });
 const result = fromResult({ ok: false, errors: [{ key: "email" }] },
   ({ key }) => ({ field: key, code: "email" }));
