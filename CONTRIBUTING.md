@@ -4,6 +4,42 @@ A wording correction, a small failing example or a review from someone who uses
 a language daily can be as useful as a code change. Check the open issues first
 and follow the [code of conduct](CODE_OF_CONDUCT.md).
 
+## Find your first contribution
+
+Start on the [beginner-friendly issues](https://github.com/Cody-Abhi/bhashavalidate/contribute)
+page or browse [all open tasks](https://github.com/Cody-Abhi/bhashavalidate/issues).
+Useful starting points are language wording review, a reproducible accessibility
+check, or a narrowly scoped integration proposal. These are invitations to solve
+real user problems, not a requirement to submit a pull request.
+
+If an issue is unassigned, leave a short note about what you can review or
+implement and what you intend to test. For a new locale or integration, agree on
+the scope first so contributors do not duplicate each other's work. Substantive
+feedback in an issue is welcome even when no code change is necessary.
+
+To open a pull request:
+
+1. [Fork the repository](https://github.com/Cody-Abhi/bhashavalidate/fork).
+   Clone your own fork (replace YOUR-USERNAME with your GitHub username).
+   ```sh
+   git clone https://github.com/YOUR-USERNAME/bhashavalidate.git
+   cd bhashavalidate
+   git switch -c fix/short-description
+   ```
+2. Follow the local checks below. Change only the files needed for the issue.
+   Include synthetic examples and a regression test for a behavior change.
+3. Commit and push your branch, then open a pull request to
+   `Cody-Abhi/bhashavalidate:main`. Link the issue and explain the change
+   and what you actually tested. Follow the pull-request checklist.
+4. Respond to review feedback. Maintainers review for user value, accuracy,
+   compatibility, test evidence, accessibility and license compliance; they
+   may request edits or decline duplicates and out-of-scope changes.
+
+You do not need access to the original repository or a paid account to fork
+and propose a change. Do not submit trivial or duplicate patches merely to inflate contribution
+counts. Review and test any AI-assisted work yourself; preserve credit for the
+actual author and reviewer.
+
 ## Local checks
 
 Use Node.js 24 and npm. From the repository root, run these commands.
