@@ -89,7 +89,8 @@ resolve({ locale: "xx", fallback: "yy" });    // "en"
 Use `fromFieldErrors` for a field map with one failure or an array per key.
 Keys with `undefined` represent cleared fields and are skipped (like absent keys),
 without reading their labels. This includes typed sparse maps; `null` and malformed
-failures remain invalid. An all-cleared map returns an empty issue list.
+failures remain invalid. Collections must be arrays, not Sets or other iterables.
+An all-cleared map returns an empty issue list.
 Use `toFieldErrors` to group formatted text by the original key. It returns a
 sparse null-prototype object (the exported TypeScript `FieldErrors` type),
 preserving issue order within each field. Absent keys return `undefined`;

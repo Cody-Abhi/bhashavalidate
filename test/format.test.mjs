@@ -153,3 +153,20 @@ test("field-error maps are sparse and absent keys return undefined", () => {
   assert.equal(Object.getPrototypeOf(map), null);
   assert.equal(createRegistry().toFieldErrors([]).name, undefined);
 });
+
+test("field-map collections require actual arrays rather than arbitrary iterables", () => {
+  let iteratorCalls = 0;
+  const iterable = {
+    *[Symbol.iterator]() {
+      iteratorCalls++;
+      yield { code: "required" };
+    },
+  };
+  for (const invalid of [new Set(), new Set([{ code: "required" }]), iterable, new Map()]) {
+    assert.throws(() => fromFieldErrors({ x: invalid }), TypeError);
+  }
+  assert.equal(iteratorCalls, 0);
+  assert.deepEqual(fromFieldErrors({ x: Object.freeze([{ code: "required" }, { code: "min", limit: 2 }]), y: [] }), [
+    { field: "x", label: "x", code: "required" }, { field: "x", label: "x", code: "min", limit: 2 },
+  ]);
+});

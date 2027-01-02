@@ -190,7 +190,14 @@ export function fromFieldErrors(
     const label = Object.hasOwn(labels, field) ? labels[field]! : field;
     nonempty(field, "field");
     nonempty(label, "label");
-    const failures: readonly Failure[] = "code" in value ? [value] : value;
+    let failures: readonly Failure[];
+    if (Array.isArray(value)) {
+      failures = value;
+    } else if (value !== null && typeof value === "object" && "code" in value) {
+      failures = [value];
+    } else {
+      throw new TypeError("Expected a failure or an array of failures");
+    }
     for (const failure of failures) {
       issues.push({ field, label, ...snapshotFailure(failure) });
     }
